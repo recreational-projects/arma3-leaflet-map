@@ -10,8 +10,8 @@ import folium
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from .plot_coordinate import PlotCoordinate
-    from .styles import PolygonStyle
+    from arma3_leaflet_map.model.plot_coordinate import PlotCoordinate
+    from arma3_leaflet_map.model.styles import PolygonStyle
 
 _LOGGER = logging.getLogger(__name__)
 

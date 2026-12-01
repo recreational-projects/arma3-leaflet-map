@@ -7,14 +7,15 @@ from typing import TYPE_CHECKING
 
 from arma3_offline_map_lib.position_2d import Position2D
 
-from .folium import create_polygon, empty_feature_group
-from .plot_coordinate import PlotCoordinate
+from arma3_leaflet_map.model.plot_coordinate import PlotCoordinate
+
+from ._folium import create_polygon, empty_feature_group
 
 if TYPE_CHECKING:
     import folium
     import shapely
 
-    from .styles import PolygonStyle
+    from arma3_leaflet_map.model.styles import PolygonStyle
 
 
 _LOGGER = logging.getLogger(__name__)

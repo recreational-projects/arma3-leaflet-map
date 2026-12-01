@@ -13,12 +13,7 @@ from rich.markup import escape
 
 from arma3_leaflet_map.setup import WORKING_PATH
 
-from . import (
-    folium_from_control_points,
-    folium_from_geojson,
-    folium_from_shapely,
-    styles,
-)
+from . import folium_, styles
 from .plot_coordinate import PlotCoordinate
 
 if TYPE_CHECKING:
@@ -156,7 +151,7 @@ class A3LeafletMap:
                 _LOGGER.error(log_msg)
                 style = styles.PolygonStyle()
 
-            folium_from_geojson.polygon_group_from_multi_polygons(
+            folium_.from_geojson.polygon_group_from_multi_polygons(
                 feature_kind=feature_kind, features=features, style=style
             ).add_to(self.folium_map)
 
@@ -168,7 +163,7 @@ class A3LeafletMap:
         """
         for feature_kind, features in self.data.root_features.polygons.items():
             if feature_kind == "house":
-                group = folium_from_geojson.polygon_group_from_house(
+                group = folium_.from_geojson.polygon_group_from_house(
                     feature_kind=feature_kind, features=features
                 )
             else:
@@ -178,7 +173,7 @@ class A3LeafletMap:
                     _LOGGER.error(log_msg)
                     style = styles.PolygonStyle()
 
-                group = folium_from_geojson.polygon_group_from_polygons(
+                group = folium_.from_geojson.polygon_group_from_polygons(
                     feature_kind=feature_kind, features=features, style=style
                 )
 
@@ -193,7 +188,7 @@ class A3LeafletMap:
                 _LOGGER.error(log_msg)
                 style = styles.MarkerStyle()
 
-            folium_from_geojson.marker_group(
+            folium_.from_geojson.marker_group(
                 feature_kind=feature_kind, features=features, style=style
             ).add_to(self.folium_map)
 
@@ -221,7 +216,7 @@ class A3LeafletMap:
                     _LOGGER.error(log_msg)
                     style_ = styles.LineStyle()
 
-                group = folium_from_geojson.poly_line_group(
+                group = folium_.from_geojson.poly_line_group(
                     feature_kind=feature_kind, features=features, style=style_
                 )
                 group.add_to(self.folium_map)
@@ -237,7 +232,7 @@ class A3LeafletMap:
         for feature_kind, style in styles.BRIDGE_STYLES.items():
             features = multi_series_.get(feature_kind)
             if features:
-                group = folium_from_geojson.polygon_group_from_polygons(
+                group = folium_.from_geojson.polygon_group_from_polygons(
                     feature_kind=feature_kind, features=features, style=style
                 )
                 group.add_to(self.folium_map)
@@ -249,7 +244,7 @@ class A3LeafletMap:
             _LOGGER.error(log_msg)
             features = multi_series_.get(feature_kind)
             if features:
-                group = folium_from_geojson.polygon_group_from_polygons(
+                group = folium_.from_geojson.polygon_group_from_polygons(
                     feature_kind=feature_kind,
                     features=features,
                     style=styles.PolygonStyle(),
@@ -265,7 +260,7 @@ class A3LeafletMap:
                 _LOGGER.error(log_msg)
                 style = styles.LineStyle()
 
-            folium_from_geojson.poly_line_group(
+            folium_.from_geojson.poly_line_group(
                 feature_kind=feature_kind, features=features, style=style
             ).add_to(self.folium_map)
 
@@ -280,6 +275,7 @@ class A3LeafletMap:
         voronoi_polygons = shapely.voronoi_polygons(geometry=points)
         _world_size = self.data.metadata.world_size
         territories = shapely.MultiPolygon(
+            # pyrefly: ignore[bad-argument-type]
             [
                 shapely.clip_by_rect(
                     geometry=p, xmin=0, ymin=0, xmax=_world_size, ymax=_world_size
@@ -287,7 +283,7 @@ class A3LeafletMap:
                 for p in voronoi_polygons.geoms
             ]
         )
-        group = folium_from_shapely.polygon_group(
+        group = folium_.from_shapely.polygon_group(
             feature_kind="territories",
             polygons=territories,
             style=styles.TERRITORY_STYLE,
@@ -296,7 +292,7 @@ class A3LeafletMap:
 
     def _plot_territory_control_points(self) -> None:
         """Add control points to the map."""
-        folium_from_control_points.text_marker_group(
+        folium_.from_control_points.text_marker_group(
             feature_kind="Control points",
             control_points=self.territory_control_points,
             style=styles.CONTROL_POINT_STYLE,
@@ -311,7 +307,7 @@ class A3LeafletMap:
                 _LOGGER.error(log_msg)
                 style = styles.TextStyle()
 
-            folium_from_geojson.text_marker_group(
+            folium_.from_geojson.text_marker_group(
                 feature_kind=feature_kind, features=features, style=style
             ).add_to(self.folium_map)
 

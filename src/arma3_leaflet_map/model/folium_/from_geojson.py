@@ -6,11 +6,10 @@ import logging
 from typing import TYPE_CHECKING
 
 import folium
-from arma3_offline_map_lib.grad_meh import geojson
+from arma3_offline_map_lib.vendored import msgspec_geojson as geojson
 
-from .folium import create_polygon, empty_feature_group
-from .plot_coordinate import PlotCoordinate
-from .styles import (
+from arma3_leaflet_map.model.plot_coordinate import PlotCoordinate
+from arma3_leaflet_map.model.styles import (
     CircleMarkerStyle,
     CircleStyle,
     LineStyle,
@@ -19,18 +18,23 @@ from .styles import (
     TextStyle,
 )
 
+from ._folium import create_polygon, empty_feature_group
+
 if TYPE_CHECKING:
     from collections.abc import Collection, Sequence
+
+    from arma3_offline_map_lib.grad_meh.geojson import Feature as GradMehFeature
+    from arma3_offline_map_lib.grad_meh.geojson import Position as GradMehPosition
 
 _LOGGER = logging.getLogger(__name__)
 
 
 def polygon_group_from_multi_polygons(
-    *, feature_kind: str, features: Collection[geojson.Feature], style: PolygonStyle
+    *, feature_kind: str, features: Collection[GradMehFeature], style: PolygonStyle
 ) -> folium.FeatureGroup:
     """
-    Return `folium.FeatureGroup` of `folium.Polygon`s from GeoJSON features
-    with `MultiPolygon` geometry.
+    Return `folium.FeatureGroup` of `folium.Polygon`s
+    from `GradMehFeature`s with `MultiPolygon` geometry.
     """
     feature_group = empty_feature_group(
         feature_kind=feature_kind, feature_count=len(features), show=style.show
@@ -57,11 +61,11 @@ def polygon_group_from_multi_polygons(
 
 
 def polygon_group_from_house(
-    *, feature_kind: str, features: Collection[geojson.Feature]
+    *, feature_kind: str, features: Collection[GradMehFeature]
 ) -> folium.FeatureGroup:
     """
-    Return `folium.FeatureGroup` of `folium.Polygon`s from GeoJSON features
-    with `Polygon` geometry.
+    Return `folium.FeatureGroup` of `folium.Polygon`s
+    from `GradMehFeature`s with `Polygon` geometry.
 
     Specialized for 'house' features, which have color.
     """
@@ -89,11 +93,14 @@ def polygon_group_from_house(
 
 
 def polygon_group_from_polygons(
-    *, feature_kind: str, features: Collection[geojson.Feature], style: PolygonStyle
+    *,
+    feature_kind: str,
+    features: Collection[GradMehFeature],
+    style: PolygonStyle,
 ) -> folium.FeatureGroup:
     """
-    Return `folium.FeatureGroup` of `folium.Polygon`s from GeoJSON features
-    with `Polygon` geometry.
+    Return `folium.FeatureGroup` of `folium.Polygon`s
+    from `GradMehFeature`s with `Polygon` geometry.
     """
     feature_group = empty_feature_group(
         feature_kind=feature_kind, feature_count=len(features), show=style.show
@@ -118,11 +125,14 @@ def polygon_group_from_polygons(
 
 
 def poly_line_group(
-    *, feature_kind: str, features: Collection[geojson.Feature], style: LineStyle
+    *,
+    feature_kind: str,
+    features: Collection[GradMehFeature],
+    style: LineStyle,
 ) -> folium.FeatureGroup:
     """
     Return `folium.FeatureGroup` of `folium.PolyLine`s
-    from GeoJSON features with `geojson.LineString` geometry.
+    from `GradMehFeature`s with `geojson.LineString` geometry.
     """
     feature_group = empty_feature_group(
         feature_kind=feature_kind, feature_count=len(features), show=style.show
@@ -153,12 +163,12 @@ def poly_line_group(
 def text_marker_group(
     *,
     feature_kind: str,
-    features: Collection[geojson.Feature],
+    features: Collection[GradMehFeature],
     style: TextStyle,
 ) -> folium.FeatureGroup:
     """
     Return `folium.FeatureGroup` of `folium.Marker`s
-    from GeoJSON features with `geojson.Point` geometry.
+    from `GradMehFeature`s with `geojson.Point` geometry.
     """
     feature_group = empty_feature_group(
         feature_kind=feature_kind, feature_count=len(features), show=True
@@ -204,12 +214,12 @@ def text_marker_group(
 def marker_group(
     *,
     feature_kind: str,
-    features: Collection[geojson.Feature],
+    features: Collection[GradMehFeature],
     style: MarkerStyle | CircleMarkerStyle | CircleStyle,
 ) -> folium.FeatureGroup:
     """
     Return `folium.FeatureGroup` of `folium.Marker`s
-    from GeoJSON features with `geojson.Point` geometry.
+    from `GradMehFeature`s with `geojson.Point` geometry.
     """
     feature_group = empty_feature_group(
         feature_kind=feature_kind, feature_count=len(features), show=style.show
@@ -322,7 +332,7 @@ def _create_point_marker(
 def _point_popup_and_tooltip(
     *,
     feature_kind: str,
-    coordinates: geojson.Position,
+    coordinates: GradMehPosition,
     properties: dict[str, str],
 ) -> tuple[str, str]:
     """Build popup and tooltip text for a point feature."""
@@ -341,7 +351,10 @@ def _point_popup_and_tooltip(
 
 def _ensure_geometry(
     *,
-    geometry: geojson.Geometry,
+    geometry: geojson.MultiPolygon
+    | geojson.Polygon
+    | geojson.LineString
+    | geojson.Point,
     feature_kind: str,
     expected_geometry_type: type,
     folium_object_name: str,

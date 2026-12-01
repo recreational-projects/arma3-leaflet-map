@@ -9,14 +9,15 @@ from typing import TYPE_CHECKING
 
 import folium
 
-from .folium import empty_feature_group
-from .plot_coordinate import PlotCoordinate
+from arma3_leaflet_map.model.plot_coordinate import PlotCoordinate
+
+from ._folium import empty_feature_group
 
 if TYPE_CHECKING:
     from collections.abc import Collection
 
-    from .a3_leaflet_map import TerritoryControlPoint
-    from .styles import TextStyle
+    from arma3_leaflet_map.model.a3_leaflet_map import TerritoryControlPoint
+    from arma3_leaflet_map.model.styles import TextStyle
 
 
 def text_marker_group(
