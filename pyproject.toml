@@ -17,7 +17,7 @@ dev = [
     "pyrefly==1.5.2",
     "pytest==9.2.0",
     "ruff==0.17.6",
-    "types-shapely==2.2.0.20261122",
+    "types-shapely==2.2.0.20261204",
 ]
 
 [tool.ruff.lint]
